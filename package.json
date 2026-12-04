@@ -1,0 +1,11 @@
+{
+  "name": "ethio-market",
+  "private": true,
+  "scripts": {
+    "dev": "node scripts/dev.js",
+    "api": "npm --prefix backend run dev",
+    "web": "npm --prefix frontend run dev",
+    "setup": "npm --prefix backend run migrate && npm --prefix backend run seed",
+    "test": "npm --prefix backend test"
+  }
+}
