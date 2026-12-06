@@ -81,12 +81,23 @@ router.post('/admin/products/:id/reject', asyncHandler(async (req, res) => {
     if (!r.rowCount) throw new ApiError(404, 'NOT_FOUND', 'Not found'); await audit(c, req, 'product.reject', 'product', req.params.id, null, { reason });
   }); ok(res, { rejected: true });
 }));
+const SAFE_ASSET_URL = /^((https:\/\/[^\s]{3,500})|(\/(?:images|uploads|api\/uploads)\/[^\s]{3,500}))$/;
+const SAFE_LINK_URL = /^((https:\/\/[^\s]{3,500})|(\/[^\s]{0,500}))$/;
+function safeUrl(v, re, field) {
+  if (v === undefined || v === null || v === '') return null;
+  const s = String(v).trim().slice(0, 500);
+  if (!s) return null;
+  if (!re.test(s)) throw new ApiError(422, 'VALIDATION_FAILED', `Invalid ${field}`, [{ field, code: 'INVALID' }]);
+  return s;
+}
+const hasVal = (v) => v !== undefined && v !== null && v !== '';
+
 router.get('/admin/categories', asyncHandler(async (_q, res) => ok(res, (await query(
   `SELECT c.id, c.slug, c.parent_id, c.image_url, c.is_active, c.sort_order, te.name AS name_en, ta.name AS name_am FROM categories c
    JOIN category_translations te ON te.category_id = c.id AND te.locale='en' LEFT JOIN category_translations ta ON ta.category_id = c.id AND ta.locale='am' ORDER BY c.sort_order, c.id`)).rows)));
 router.post('/admin/categories', asyncHandler(async (req, res) => {
-  const en = str(req.body.nameEn, { max: 80, field: 'nameEn' }); const am = req.body.nameAm ? str(req.body.nameAm, { max: 80, field: 'nameAm' }) : null;
-  const img = req.body.imageUrl ? String(req.body.imageUrl).trim().slice(0, 500) : null;
+  const en = str(req.body.nameEn, { max: 80, field: 'nameEn' }); const am = String(req.body.nameAm || '').trim() ? str(req.body.nameAm, { max: 80, field: 'nameAm' }) : null;
+  const img = safeUrl(req.body.imageUrl, SAFE_ASSET_URL, 'imageUrl');
   const c = await withTransaction(async (cl) => {
     const { rows: [row] } = await cl.query('INSERT INTO categories(slug, parent_id, image_url, sort_order) VALUES ($1,$2,$3,$4) RETURNING id, slug', [slugify(en), req.body.parentId ? int(req.body.parentId) : null, img, int(req.body.sortOrder ?? 0, { min: 0 })]);
     await cl.query('INSERT INTO category_translations(category_id, locale, name) VALUES ($1,$2,$3)', [row.id, 'en', en]);
@@ -97,8 +108,8 @@ router.post('/admin/categories', asyncHandler(async (req, res) => {
 router.put('/admin/categories/:id', asyncHandler(async (req, res) => {
   const id = toId(req.params.id);
   const en = str(req.body.nameEn, { max: 80, field: 'nameEn' });
-  const am = req.body.nameAm ? str(req.body.nameAm, { max: 80, field: 'nameAm' }) : null;
-  const img = req.body.imageUrl ? String(req.body.imageUrl).trim().slice(0, 500) : null;
+  const am = String(req.body.nameAm || '').trim() ? str(req.body.nameAm, { max: 80, field: 'nameAm' }) : null;
+  const img = safeUrl(req.body.imageUrl, SAFE_ASSET_URL, 'imageUrl');
   await withTransaction(async (cl) => {
     const r = await cl.query('UPDATE categories SET image_url = COALESCE($2, image_url), sort_order = $3, is_active = $4 WHERE id = $1 RETURNING id',
       [id, img, int(req.body.sortOrder ?? 0, { min: 0 }), req.body.isActive !== false]);
@@ -136,20 +147,24 @@ router.get('/admin/delivery-zones', asyncHandler(async (_q, res) => ok(res, (awa
 router.post('/admin/delivery-zones', asyncHandler(async (req, res) => {
   const b = req.body;
   const { rows: [z] } = await query(`INSERT INTO delivery_zones(region, city, fee, free_delivery_threshold, eta_min_days, eta_max_days, is_available) VALUES ($1,$2,$3,$4,$5,$6,$7) RETURNING *`,
-    [str(b.region, { max: 60, field: 'region' }), b.city ? String(b.city).slice(0, 60) : null, price(b.fee, 'fee'), b.freeDeliveryThreshold ? price(b.freeDeliveryThreshold) : null, int(b.etaMinDays ?? 1), int(b.etaMaxDays ?? 3), b.isAvailable !== false]);
+    [str(b.region, { max: 60, field: 'region' }), b.city ? String(b.city).trim().slice(0, 60) || null : null, price(b.fee, 'fee'), hasVal(b.freeDeliveryThreshold) ? price(b.freeDeliveryThreshold, 'freeDeliveryThreshold') : null, int(b.etaMinDays ?? 1, { field: 'etaMinDays' }), int(b.etaMaxDays ?? 3, { field: 'etaMaxDays' }), b.isAvailable !== false]);
   ok(res, z, 201);
 }));
 router.put('/admin/delivery-zones/:id', asyncHandler(async (req, res) => {
   const b = req.body;
   const { rows: [z] } = await query(`UPDATE delivery_zones SET fee = $2, free_delivery_threshold = $3, eta_min_days = $4, eta_max_days = $5, is_available = $6 WHERE id = $1 RETURNING *`,
-    [toId(req.params.id), price(b.fee, 'fee'), b.freeDeliveryThreshold ? price(b.freeDeliveryThreshold) : null, int(b.etaMinDays ?? 1), int(b.etaMaxDays ?? 3), b.isAvailable !== false]);
+    [toId(req.params.id), price(b.fee, 'fee'), hasVal(b.freeDeliveryThreshold) ? price(b.freeDeliveryThreshold, 'freeDeliveryThreshold') : null, int(b.etaMinDays ?? 1, { field: 'etaMinDays' }), int(b.etaMaxDays ?? 3, { field: 'etaMaxDays' }), b.isAvailable !== false]);
   if (!z) throw new ApiError(404, 'NOT_FOUND', 'Not found'); ok(res, z);
 }));
 router.get('/admin/coupons', asyncHandler(async (_q, res) => ok(res, (await query('SELECT * FROM coupons ORDER BY id DESC')).rows)));
 router.post('/admin/coupons', asyncHandler(async (req, res) => {
   const b = req.body; if (!['percent', 'fixed', 'free_delivery'].includes(b.type)) throw new ApiError(422, 'VALIDATION_FAILED', 'Bad type');
+  const val = price(b.value ?? 0, 'value');
+  if (b.type === 'percent' && (Number(val) < 1 || Number(val) > 100)) {
+    throw new ApiError(422, 'VALIDATION_FAILED', 'Percent value must be between 1 and 100', [{ field: 'value', code: 'INVALID' }]);
+  }
   const { rows: [c] } = await query(`INSERT INTO coupons(code, type, value, min_order_total, max_discount, usage_limit, per_user_limit, ends_at) VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING *`,
-    [str(b.code, { max: 30, field: 'code' }), b.type, price(b.value ?? 0, 'value'), price(b.minOrderTotal ?? 0), b.maxDiscount ? price(b.maxDiscount) : null, b.usageLimit ? int(b.usageLimit) : null, int(b.perUserLimit ?? 1), b.endsAt || null]);
+    [str(b.code, { max: 30, field: 'code' }), b.type, val, price(b.minOrderTotal ?? 0, 'minOrderTotal'), hasVal(b.maxDiscount) ? price(b.maxDiscount, 'maxDiscount') : null, hasVal(b.usageLimit) ? int(b.usageLimit, { field: 'usageLimit' }) : null, int(b.perUserLimit ?? 1, { field: 'perUserLimit' }), b.endsAt || null]);
   ok(res, c, 201);
 }));
 router.put('/admin/coupons/:id', asyncHandler(async (req, res) => { const r = await query('UPDATE coupons SET is_active = $2 WHERE id = $1 RETURNING *', [toId(req.params.id), !!req.body.isActive]); if (!r.rows[0]) throw new ApiError(404, 'NOT_FOUND', 'Not found'); ok(res, r.rows[0]); }));
@@ -166,17 +181,21 @@ router.put('/admin/reviews/:id', asyncHandler(async (req, res) => {
 router.get('/admin/banners', asyncHandler(async (_q, res) => ok(res, (await query('SELECT * FROM banners ORDER BY sort_order, id')).rows)));
 router.post('/admin/banners', asyncHandler(async (req, res) => {
   const b = req.body;
+  const img = safeUrl(b.imageUrl, SAFE_ASSET_URL, 'imageUrl');
+  const link = safeUrl(b.linkUrl, SAFE_LINK_URL, 'linkUrl') || '/products';
   const { rows: [row] } = await query(
     `INSERT INTO banners(placement, title_en, title_am, subtitle_en, subtitle_am, image_url, link_url, sort_order, is_active)
      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING *`,
-    [b.placement === 'top' ? 'top' : 'home', str(b.titleEn, { max: 140, field: 'titleEn' }), b.titleAm || null, b.subtitleEn || null, b.subtitleAm || null, b.imageUrl || null, b.linkUrl || '/products', int(b.sortOrder ?? 0, { min: 0 }), b.isActive !== false]);
+    [b.placement === 'top' ? 'top' : 'home', str(b.titleEn, { max: 140, field: 'titleEn' }), b.titleAm || null, b.subtitleEn || null, b.subtitleAm || null, img, link, int(b.sortOrder ?? 0, { min: 0 }), b.isActive !== false]);
   ok(res, row, 201);
 }));
 router.put('/admin/banners/:id', asyncHandler(async (req, res) => {
   const b = req.body;
+  const img = safeUrl(b.imageUrl, SAFE_ASSET_URL, 'imageUrl');
+  const link = safeUrl(b.linkUrl, SAFE_LINK_URL, 'linkUrl') || '/products';
   const { rows: [row] } = await query(
     `UPDATE banners SET title_en = $2, title_am = $3, subtitle_en = $4, subtitle_am = $5, image_url = $6, link_url = $7, is_active = $8 WHERE id = $1 RETURNING *`,
-    [toId(req.params.id), str(b.titleEn, { max: 140, field: 'titleEn' }), b.titleAm || null, b.subtitleEn || null, b.subtitleAm || null, b.imageUrl || null, b.linkUrl || '/products', b.isActive !== false]);
+    [toId(req.params.id), str(b.titleEn, { max: 140, field: 'titleEn' }), b.titleAm || null, b.subtitleEn || null, b.subtitleAm || null, img, link, b.isActive !== false]);
   if (!row) throw new ApiError(404, 'NOT_FOUND', 'Not found'); ok(res, row);
 }));
 router.delete('/admin/banners/:id', asyncHandler(async (req, res) => {
@@ -187,12 +206,35 @@ router.get('/admin/reports/revenue', asyncHandler(async (req, res) => ok(res, (a
   `SELECT to_char(date_trunc('day', created_at),'YYYY-MM-DD') AS day, SUM(grand_total) AS revenue, COUNT(*)::int AS orders FROM orders WHERE status <> 'cancelled'
    AND created_at >= COALESCE($1::timestamptz, now() - interval '30 days') AND created_at <= COALESCE($2::timestamptz, now()) GROUP BY 1 ORDER BY 1`, [req.query.from || null, req.query.to || null])).rows)));
 const SETTING_KEYS = ['product_moderation_enabled', 'tax_rate', 'min_order_total', 'site_announcement'];
+function validateSetting(k, v) {
+  if (k === 'product_moderation_enabled') {
+    if (typeof v !== 'boolean') throw new ApiError(422, 'VALIDATION_FAILED', 'Invalid moderation setting', [{ field: k, code: 'INVALID' }]);
+    return v;
+  }
+  if (k === 'tax_rate') {
+    const n = Number(v);
+    if (!Number.isFinite(n) || n < 0 || n > 1) throw new ApiError(422, 'VALIDATION_FAILED', 'Tax rate must be between 0 and 1', [{ field: k, code: 'INVALID' }]);
+    return n;
+  }
+  if (k === 'min_order_total') {
+    const n = Number(v);
+    if (!Number.isFinite(n) || n < 0 || n > 1e8) throw new ApiError(422, 'VALIDATION_FAILED', 'Minimum order total invalid', [{ field: k, code: 'INVALID' }]);
+    return n;
+  }
+  if (v === null) return null;
+  if (typeof v !== 'string') throw new ApiError(422, 'VALIDATION_FAILED', 'Announcement must be text', [{ field: k, code: 'INVALID' }]);
+  return v.trim().slice(0, 300);
+}
 router.get('/admin/settings', asyncHandler(async (_q, res) => { const { rows } = await query('SELECT key, value FROM platform_settings'); ok(res, Object.fromEntries(rows.map((r) => [r.key, r.value]))); }));
 router.put('/admin/settings', asyncHandler(async (req, res) => {
+  const updates = [];
+  for (const k of SETTING_KEYS) {
+    if (k in req.body && req.body[k] !== undefined) updates.push([k, validateSetting(k, req.body[k])]);
+  }
   await withTransaction(async (c) => {
-    for (const k of SETTING_KEYS) if (k in req.body) {
-      await c.query(`INSERT INTO platform_settings(key, value, updated_by) VALUES ($1,$2,$3) ON CONFLICT (key) DO UPDATE SET value = $2, updated_by = $3, updated_at = now()`, [k, JSON.stringify(req.body[k]), req.user.id]);
-      await audit(c, req, 'settings.update', 'setting', k, null, { value: req.body[k] });
+    for (const [k, val] of updates) {
+      await c.query(`INSERT INTO platform_settings(key, value, updated_by) VALUES ($1,$2,$3) ON CONFLICT (key) DO UPDATE SET value = $2, updated_by = $3, updated_at = now()`, [k, JSON.stringify(val), req.user.id]);
+      await audit(c, req, 'settings.update', 'setting', k, null, { value: val });
     }
   }); ok(res, { saved: true });
 }));

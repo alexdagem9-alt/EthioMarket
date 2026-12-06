@@ -2,7 +2,7 @@ const router = require('express').Router();
 const { query, withTransaction } = require('../database/query');
 const { authenticate, authorize } = require('../middleware/auth');
 const { orderLimiter } = require('../middleware/common');
-const { asyncHandler, paginate, meta, toId, locale, int } = require('../utils/helpers');
+const { asyncHandler, paginate, meta, toId, locale, int, str } = require('../utils/helpers');
 const ApiError = require('../utils/ApiError');
 const cart = require('../services/cart'); const orders = require('../services/orders'); const pricing = require('../services/pricing');
 const env = require('../config/env');
@@ -23,14 +23,21 @@ router.post('/cart/merge', ...customer, asyncHandler(async (req, res) => {
 router.post('/coupons/validate', ...customer, asyncHandler(async (req, res) => {
   const lines = await cart.loadLines({ query }, req.user.id, 'en');
   const sub = lines.filter((l) => l.available).reduce((s, l) => s + l.line_total_santim, 0);
-  const { discount, coupon } = await withTransaction((c) => pricing.applyCoupon(c, String(req.body.code || '').trim(), req.user.id, sub, 0, false));
-  ok(res, { code: coupon.code, type: coupon.type, discount: fromSantim(discount) });
+  let fee = 0;
+  if (req.body.region) {
+    try {
+      const z = await pricing.resolveZone({ query }, String(req.body.region), req.body.city ? String(req.body.city) : '');
+      fee = (z.free_delivery_threshold !== null && sub >= toSantim(z.free_delivery_threshold)) ? 0 : toSantim(z.fee);
+    } catch (e) { if (!(e instanceof ApiError)) throw e; }
+  }
+  const { discount, coupon } = await withTransaction((c) => pricing.applyCoupon(c, String(req.body.code || '').trim(), req.user.id, sub, fee, false));
+  ok(res, { code: coupon.code, type: coupon.type, discount: fromSantim(discount), maxDiscount: coupon.max_discount });
 }));
 router.get('/delivery/quote', ...customer, asyncHandler(async (req, res) => {
   const { rows: [a] } = await query('SELECT region, city FROM addresses WHERE id = $1 AND user_id = $2', [toId(req.query.addressId), req.user.id]);
   if (!a) throw new ApiError(404, 'NOT_FOUND', 'Address not found');
   const lines = await cart.loadLines({ query }, req.user.id, 'en');
-  const sub = lines.reduce((s, l) => s + l.line_total_santim, 0);
+  const sub = lines.filter((l) => l.available).reduce((s, l) => s + l.line_total_santim, 0);
   const z = await pricing.resolveZone({ query }, a.region, a.city);
   const free = z.free_delivery_threshold !== null && sub >= toSantim(z.free_delivery_threshold);
   ok(res, { fee: free ? '0.00' : z.fee, etaMinDays: z.eta_min_days, etaMaxDays: z.eta_max_days, freeDeliveryThreshold: z.free_delivery_threshold });
@@ -69,11 +76,14 @@ router.post('/orders/:id/cancel', ...customer, asyncHandler(async (req, res) => 
 // Payments. Only a signature-verified callback can mark a payment successful.
 router.post('/payments/webhook/:provider', asyncHandler(async (req, res) => {
   if (req.params.provider !== 'mock' || env.isProd) throw new ApiError(404, 'NOT_FOUND', 'Not found');
-  const sig = String(req.headers['x-signature'] || '');
-  const expected = orders.sign(env.mockPaymentSecret, req.rawBody || '');
-  const verified = sig.length === expected.length && require('crypto').timingSafeEqual(Buffer.from(sig), Buffer.from(expected));
-  const b = req.body;
-  ok(res, await orders.handlePaymentCallback({ provider: 'mock', eventId: String(b.eventId), paymentId: Number(b.paymentId), outcome: b.outcome, amount: b.amount }, verified));
+  const sigBuf = Buffer.from(String(req.headers['x-signature'] || ''), 'utf8');
+  const expBuf = Buffer.from(orders.sign(env.mockPaymentSecret, req.rawBody || ''), 'utf8');
+  const verified = sigBuf.length === expBuf.length && require('crypto').timingSafeEqual(sigBuf, expBuf);
+  if (!verified) throw new ApiError(401, 'BAD_SIGNATURE', 'Invalid signature');
+  const b = req.body || {};
+  const eventId = str(b.eventId, { max: 120, field: 'eventId' });
+  const paymentId = int(b.paymentId, { field: 'paymentId' });
+  ok(res, await orders.handlePaymentCallback({ provider: 'mock', eventId, paymentId, outcome: b.outcome, amount: b.amount }, true));
 }));
 // Dev-only sandbox button: builds a signed callback and routes it through the same handler
 router.post('/payments/mock/:paymentId/resolve', ...customer, asyncHandler(async (req, res) => {

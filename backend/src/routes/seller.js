@@ -90,7 +90,7 @@ function productBody(b) {
   const images = parseImages(b);
   const imageFit = b.imageFit === 'contain' ? 'contain' : 'cover';
   return { nameEn: str(b.nameEn, { min: 2, max: 150, field: 'nameEn' }), descriptionEn: b.descriptionEn ? String(b.descriptionEn).slice(0, 4000) : null,
-    nameAm: b.nameAm ? str(b.nameAm, { max: 150, field: 'nameAm' }) : null, descriptionAm: b.descriptionAm ? String(b.descriptionAm).slice(0, 4000) : null,
+    nameAm: String(b.nameAm || '').trim() ? str(b.nameAm, { max: 150, field: 'nameAm' }) : null, descriptionAm: b.descriptionAm ? String(b.descriptionAm).slice(0, 4000) : null,
     categoryId: int(b.categoryId, { field: 'categoryId' }), basePrice, salePrice, stock: int(b.stock ?? 0, { min: 0, max: 1e6, field: 'stock' }),
     imageUrl: images[0] || null, images, hasImages: b.images !== undefined || b.imageUrl !== undefined, imageFit, publish: b.publish !== false };
 }
@@ -103,6 +103,8 @@ router.post('/products', ...seller, asyncHandler(async (req, res) => {
 }));
 router.put('/products/:id', authenticate, authorize('seller', 'admin'), asyncHandler(async (req, res) => {
   const id = toId(req.params.id); const d = productBody(req.body);
+  const { rows: [cat] } = await query('SELECT 1 FROM categories WHERE id = $1 AND is_active', [d.categoryId]);
+  if (!cat) throw new ApiError(422, 'VALIDATION_FAILED', 'Unknown category', [{ field: 'categoryId', code: 'INVALID' }]);
   const owner = req.user.role === 'admin' ? '' : 'AND store_id = (SELECT st.id FROM stores st JOIN seller_profiles sp ON sp.id = st.seller_profile_id WHERE sp.user_id = $7 AND sp.status = \'approved\')';
   const moderation = await pricing.setting({ query }, 'product_moderation_enabled', true);
   const args = [id, d.categoryId, d.basePrice, d.salePrice, d.imageFit, req.user.role === 'admin' ? 'x' : moderation ? 'pending_review' : 'active'];
@@ -130,7 +132,7 @@ router.put('/products/:id/images', authenticate, authorize('seller', 'admin'), a
   ok(res, rows);
 }));
 router.delete('/products/:id', authenticate, authorize('seller', 'admin'), asyncHandler(async (req, res) => {
-  const own = req.user.role === 'admin' ? '' : 'AND store_id IN (SELECT st.id FROM stores st JOIN seller_profiles sp ON sp.id = st.seller_profile_id WHERE sp.user_id = $2)';
+  const own = req.user.role === 'admin' ? '' : 'AND store_id IN (SELECT st.id FROM stores st JOIN seller_profiles sp ON sp.id = st.seller_profile_id WHERE sp.user_id = $2 AND sp.status = \'approved\')';
   const r = await query(`UPDATE products SET status = 'inactive' WHERE id = $1 ${own}`, own ? [toId(req.params.id), req.user.id] : [toId(req.params.id)]);
   if (!r.rowCount) throw new ApiError(404, 'NOT_FOUND', 'Product not found'); ok(res, { inactive: true });
 }));
@@ -139,11 +141,14 @@ router.put('/products/:id/variants', ...seller, asyncHandler(async (req, res) =>
   const { rows: [p] } = await query('SELECT id FROM products WHERE id = $1 AND store_id = $2', [id, req.store.id]);
   if (!p) throw new ApiError(404, 'NOT_FOUND', 'Product not found');
   const list = Array.isArray(req.body.variants) ? req.body.variants.slice(0, 50) : [];
-  for (const v of list) {
-    const stock = int(v.stockQuantity, { min: 0, max: 1e6, field: 'stockQuantity' });
-    const r = await query('UPDATE product_variants SET stock_quantity = $3, price_override = $4 WHERE id = $1 AND product_id = $2', [int(v.id), id, stock, v.priceOverride ? price(v.priceOverride) : null]);
-    if (!r.rowCount) throw new ApiError(404, 'NOT_FOUND', 'Variant not found');
-  }
+  await withTransaction(async (c) => {
+    for (const v of list) {
+      const stock = int(v.stockQuantity, { min: 0, max: 1e6, field: 'stockQuantity' });
+      const override = v.priceOverride !== undefined && v.priceOverride !== null && v.priceOverride !== '' ? price(v.priceOverride, 'priceOverride') : null;
+      const r = await c.query('UPDATE product_variants SET stock_quantity = $3, price_override = $4 WHERE id = $1 AND product_id = $2', [int(v.id), id, stock, override]);
+      if (!r.rowCount) throw new ApiError(404, 'NOT_FOUND', 'Variant not found');
+    }
+  });
   ok(res, (await query('SELECT id, sku, stock_quantity, price_override FROM product_variants WHERE product_id = $1 ORDER BY id', [id])).rows);
 }));
 

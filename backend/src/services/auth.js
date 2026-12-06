@@ -62,11 +62,11 @@ async function login({ identifier, password }, res, req) {
 
 async function refresh(req, res) {
   const token = req.cookies?.em_rt;
-  if (!token) throw new ApiError(401, 'UNAUTHENTICATED', 'Please sign in');
+  if (!token) { clearCookies(res); throw new ApiError(401, 'UNAUTHENTICATED', 'Please sign in'); }
   const { user, family } = await withTransaction(async (c) => {
     const { rows } = await c.query('SELECT * FROM refresh_tokens WHERE token_hash = $1 FOR UPDATE', [sha(token)]);
     const t = rows[0];
-    if (!t || t.revoked_at || new Date(t.expires_at) < new Date()) throw new ApiError(401, 'UNAUTHENTICATED', 'Please sign in');
+    if (!t || t.revoked_at || new Date(t.expires_at) < new Date()) return { invalid: true };
     if (t.used_at) { // reuse detected -> revoke the whole family
       await c.query('UPDATE refresh_tokens SET revoked_at = now() WHERE family_id = $1 AND revoked_at IS NULL', [t.family_id]);
       return { reuse: true };
@@ -74,9 +74,9 @@ async function refresh(req, res) {
     await c.query('UPDATE refresh_tokens SET used_at = now() WHERE id = $1', [t.id]);
     const { rows: [u] } = await c.query('SELECT * FROM users WHERE id = $1', [t.user_id]);
     return { user: u, family: t.family_id };
-  }).then((r) => r);
+  });
   if (!user) { clearCookies(res); throw new ApiError(401, 'SESSION_REVOKED', 'Please sign in again'); }
-  if (user.status !== 'active') throw new ApiError(403, 'ACCOUNT_SUSPENDED', 'Account suspended');
+  if (user.status !== 'active') { clearCookies(res); throw new ApiError(403, 'ACCOUNT_SUSPENDED', 'Account suspended'); }
   await issueTokens(res, user, family, req);
   return publicUser(user);
 }
@@ -91,8 +91,8 @@ async function logout(req, res) {
 }
 async function changePassword(userId, { currentPassword, newPassword }) {
   const { rows: [u] } = await query('SELECT * FROM users WHERE id = $1', [userId]);
-  if (!(await bcrypt.compare(String(currentPassword || ''), u.password_hash))) throw new ApiError(401, 'INVALID_CREDENTIALS', 'Current password is wrong');
-  if (typeof newPassword !== 'string' || newPassword.length < 8 || COMMON.has(newPassword.toLowerCase())) throw new ApiError(422, 'VALIDATION_FAILED', 'Weak password', [{ field: 'newPassword', code: 'WEAK_PASSWORD' }]);
+  if (!u || !(await bcrypt.compare(String(currentPassword || ''), u.password_hash))) throw new ApiError(401, 'INVALID_CREDENTIALS', 'Current password is wrong');
+  if (typeof newPassword !== 'string' || newPassword.length < 8 || newPassword.length > 100 || COMMON.has(newPassword.toLowerCase())) throw new ApiError(422, 'VALIDATION_FAILED', 'Weak password', [{ field: 'newPassword', code: 'WEAK_PASSWORD' }]);
   await query('UPDATE users SET password_hash = $1 WHERE id = $2', [await bcrypt.hash(newPassword, 12), userId]);
   await query('UPDATE refresh_tokens SET revoked_at = now() WHERE user_id = $1 AND revoked_at IS NULL', [userId]);
 }

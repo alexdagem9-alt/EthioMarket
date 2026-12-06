@@ -44,6 +44,19 @@ describe('auth & access control', () => {
     const newer = first.headers['set-cookie'].find((c) => c.startsWith('em_rt')).split(';')[0];
     expect((await request(app).post('/api/auth/refresh').set(H).set('Cookie', newer)).status).toBe(401); // family revoked
   });
+  it('refresh clears stale cookies when refresh token is invalid or missing', async () => {
+    const r = await request(app).post('/api/auth/refresh').set(H).set('Cookie', ['em_at=expired.jwt.val', 'em_rt=invalid-rt']);
+    expect(r.status).toBe(401);
+    const cookies = r.headers['set-cookie'] || [];
+    expect(cookies.some((c) => c.startsWith('em_at=;'))).toBe(true);
+    expect(cookies.some((c) => c.startsWith('em_rt=;'))).toBe(true);
+  });
+  it('changePassword rejects passwords exceeding 100 characters', async () => {
+    const u = request.agent(app);
+    await post(u, '/api/auth/register', { fullName: 'Pw Max', email: 'pwmax@example.com', password: 'Str0ngPass!' });
+    const r = await post(u, '/api/auth/change-password', { currentPassword: 'Str0ngPass!', newPassword: 'A'.repeat(101) });
+    expect(r.status).toBe(422);
+  });
   it('suspended users are blocked immediately', async () => {
     const admin = await login('admin@ethiomarket.test');
     const u = await post(request.agent(app), '/api/auth/register', { fullName: 'To Suspend', email: 'susp@example.com', password: 'Str0ngPass!' });
@@ -59,6 +72,8 @@ describe('catalogue', () => {
     const prices = r.body.data.map((p) => Number(p.price)); expect(prices).toEqual([...prices].sort((a, b) => a - b));
     const am = await request(app).get('/api/products').query({ q: 'ጀበና', lang: 'am' });
     expect(am.body.data.length).toBeGreaterThan(0); expect(am.body.data[0].name).toContain('ጀበና');
+    const amFromEn = await request(app).get('/api/products').query({ q: 'ጀበና', lang: 'en' });
+    expect(amFromEn.body.data.length).toBeGreaterThan(0);
     expect((await request(app).get('/api/products?sort=price;DROP TABLE users')).status).toBe(200); // whitelist: falls back
   });
   it('invalid ids give 404, not a DB error', async () => {

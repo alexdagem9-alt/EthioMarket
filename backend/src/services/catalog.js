@@ -30,7 +30,7 @@ async function listProducts(q, lang, { limit, offset }) {
   const where = `WHERE p.status = 'active'
     AND ($2::text IS NULL OR c.slug = $2 OR c.parent_id = (SELECT id FROM categories WHERE slug = $2))
     AND ($3::numeric IS NULL OR ${PRODUCT_PRICE} >= $3) AND ($4::numeric IS NULL OR ${PRODUCT_PRICE} <= $4)
-    AND ($5::text IS NULL OR te.name ILIKE '%' || $5 || '%' OR t.name ILIKE '%' || $5 || '%' OR te.name % $5)
+    AND ($5::text IS NULL OR EXISTS (SELECT 1 FROM product_translations px WHERE px.product_id = p.id AND (px.name ILIKE '%' || $5 || '%' OR px.name % $5)))
     AND ($6::numeric IS NULL OR p.rating_avg >= $6) AND ($7::text IS NULL OR s.slug = $7)
     ${q.inStock === 'true' ? 'AND EXISTS (SELECT 1 FROM product_variants v WHERE v.product_id = p.id AND v.is_active AND v.stock_quantity > 0)' : ''}
     ${q.onSale === 'true' ? `AND ${SALE_ACTIVE}` : ''}

@@ -85,6 +85,16 @@ describe('checkout', () => {
     expect((await post(a, '/api/cart/items', { variantId: v.id, quantity: 500 })).status).toBe(422);
     expect((await post(a, '/api/cart/items', { variantId: v.id, quantity: 99 })).body.error.code).toBe('INSUFFICIENT_STOCK');
   });
+  it('validates FREESHIP coupon against selected region delivery fee', async () => {
+    const a = await newCustomer('freeship');
+    const v = await variantOf('silver-cross-pendant'); // 1250 ETB (> 1000 min, < 1500 Addis free threshold)
+    await query('UPDATE product_variants SET stock_quantity = 5 WHERE id = $1', [v.id]);
+    await post(a, '/api/cart/items', { variantId: v.id, quantity: 1 });
+    const res = await post(a, '/api/coupons/validate', { code: 'FREESHIP', region: 'Addis Ababa', city: 'Addis Ababa' });
+    expect(res.status).toBe(200);
+    expect(res.body.data.type).toBe('free_delivery');
+    expect(res.body.data.discount).toBe('80.00');
+  });
 });
 
 describe('fulfilment, COD and reviews', () => {
@@ -122,7 +132,10 @@ describe('payments', () => {
     const sig = (s) => crypto.createHmac('sha256', s).update(body).digest('hex');
     const send = (s, b = body) => request(app).post('/api/payments/webhook/mock').set('Content-Type', 'application/json').set('X-Signature', s).send(b);
     expect((await send('deadbeef')).status).toBe(401);                                  // forged
+    expect((await send('\u00e9'.repeat(64))).status).toBe(401);                          // 64-char multi-byte UTF-8 signature
     expect((await send(sig('wrong-secret'))).status).toBe(401);
+    const badId = JSON.stringify({ eventId: 'evt-badid', paymentId: 'abc', outcome: 'success', amount: o.grandTotal });
+    expect((await send(crypto.createHmac('sha256', secret).update(badId).digest('hex'), badId)).status).toBe(422);
     const bad = JSON.stringify({ eventId: 'evt-2', paymentId: o.payment.id, outcome: 'success', amount: '1.00' });
     expect((await send(crypto.createHmac('sha256', secret).update(bad).digest('hex'), bad)).body.error.code).toBe('AMOUNT_MISMATCH');
     expect((await a.get(`/api/orders/${o.id}`)).body.data.payment.status).toBe('pending');
@@ -143,11 +156,24 @@ describe('seller & admin permissions', () => {
     const created = await post(A, '/api/products', { ...body, nameEn: 'Test Coffee Item', basePrice: 100, storeId: 999, publish: true });
     expect(created.status).toBe(201); expect(created.body.data.status).toBe('pending_review'); // moderation on
     expect((await post(A, '/api/products', { ...body, basePrice: -5 })).status).toBe(422);
+    expect((await put(A, `/api/products/${created.body.data.id}`, { ...body, categoryId: 999999 })).status).toBe(422);
     expect((await request(app).get(`/api/products/${created.body.data.slug}`)).status).toBe(404); // hidden until approved
     const admin = await login('admin@ethiomarket.test');
     expect((await post(admin, `/api/admin/products/${created.body.data.id}/approve`, {})).status).toBe(200);
     expect((await request(app).get(`/api/products/${created.body.data.slug}`)).status).toBe(200);
     expect((await query("SELECT 1 FROM audit_logs WHERE action = 'product.approve'")).rowCount).toBe(1);
+  });
+  it('unapproved/suspended seller profile cannot delete products even with seller role', async () => {
+    const u = request.agent(app);
+    await post(u, '/api/auth/register', { fullName: 'Susp Seller', email: 'suspseller@shop.test', password: 'Str0ngPass!' });
+    await post(u, '/api/seller/apply', { businessName: 'Temp Shop', region: 'Oromia', city: 'Adama' });
+    const admin = await login('admin@ethiomarket.test');
+    const sp = (await admin.get('/api/admin/sellers?status=pending')).body.data.find((s) => s.business_name === 'Temp Shop');
+    await post(admin, `/api/admin/sellers/${sp.id}/approve`, {});
+    const created = await post(u, '/api/products', { nameEn: 'Temp Item', basePrice: 50, categoryId: 1, stock: 3 });
+    expect(created.status).toBe(201);
+    await query("UPDATE seller_profiles SET status = 'suspended' WHERE id = $1", [sp.id]);
+    expect((await del(u, `/api/products/${created.body.data.id}`)).status).toBe(404);
   });
   it('seller application -> pending seller blocked -> admin approves -> can sell', async () => {
     const u = request.agent(app); await post(u, '/api/auth/register', { fullName: 'New Seller', email: 'newseller@shop.test', password: 'Str0ngPass!' });

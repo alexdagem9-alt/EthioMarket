@@ -25,17 +25,18 @@ function saveProductImages(files) {
   if (!Array.isArray(files) || files.length === 0) {
     throw new ApiError(422, 'VALIDATION_FAILED', 'Select at least one image', [{ field: 'images', code: 'REQUIRED' }]);
   }
-  const saved = [];
-  for (const f of files) {
+  const validated = files.map((f) => {
     const ext = detectImageExt(f.buffer);
     if (!ext) {
       throw new ApiError(422, 'INVALID_IMAGE', 'Only JPEG, PNG, or WebP images up to 5 MB are allowed');
     }
+    return { f, ext };
+  });
+  return validated.map(({ f, ext }) => {
     const name = `${crypto.randomUUID()}${ext}`;
     fs.writeFileSync(path.join(PRODUCTS_DIR, name), f.buffer);
-    saved.push({ url: `/api/uploads/products/${name}`, size: f.size });
-  }
-  return saved;
+    return { url: `/api/uploads/products/${name}`, size: f.size };
+  });
 }
 
 module.exports = { UPLOADS_ROOT, upload, saveProductImages };

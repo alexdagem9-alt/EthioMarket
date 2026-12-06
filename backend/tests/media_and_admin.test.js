@@ -1,4 +1,15 @@
+const fs = require('node:fs');
+const path = require('node:path');
 const { request, app, H, login, post, put } = require('./helpers');
+const { UPLOADS_ROOT } = require('../src/middleware/upload');
+
+const uploadedFiles = [];
+afterAll(() => {
+  for (const rel of uploadedFiles) {
+    const abs = path.join(UPLOADS_ROOT, rel.replace(/^\/api\/uploads\//, ''));
+    if (fs.existsSync(abs)) fs.unlinkSync(abs);
+  }
+});
 
 describe('media uploads, multi-image products, home & provider metadata', () => {
   it('uploads valid JPEG images for approved sellers and rejects invalid files', async () => {
@@ -20,9 +31,18 @@ describe('media uploads, multi-image products, home & provider metadata', () => 
     expect(ok.status).toBe(201);
     expect(ok.body.data.files).toHaveLength(1);
     const url = ok.body.data.files[0].url;
+    uploadedFiles.push(url);
     expect(url.startsWith('/api/uploads/products/')).toBe(true);
     const fetched = await request(app).get(url);
     expect(fetched.status).toBe(200);
+
+    // Mixed valid + invalid batch leaves zero orphan files on disk
+    const before = fs.readdirSync(path.join(UPLOADS_ROOT, 'products')).length;
+    const mixed = await seller.post('/api/seller/uploads').set(H)
+      .attach('images', tinyJpg, 'good.jpg')
+      .attach('images', Buffer.from('evil-payload-bytes'), 'bad.jpg');
+    expect(mixed.status).toBe(422);
+    expect(fs.readdirSync(path.join(UPLOADS_ROOT, 'products')).length).toBe(before);
   });
 
   it('creates and updates a product with multiple gallery images and imageFit', async () => {
@@ -73,5 +93,11 @@ describe('media uploads, multi-image products, home & provider metadata', () => 
     const reviews = await admin.get('/api/admin/reviews');
     expect(reviews.status).toBe(200);
     expect(reviews.body.data.length).toBeGreaterThan(0);
+
+    // Admin validation guards
+    expect((await post(admin, '/api/admin/coupons', { code: 'BADPCT', type: 'percent', value: 150 })).status).toBe(422);
+    expect((await put(admin, '/api/admin/settings', { tax_rate: -1 })).status).toBe(422);
+    expect((await put(admin, '/api/admin/settings', { product_moderation_enabled: 'not-bool' })).status).toBe(422);
+    expect((await post(admin, '/api/admin/banners', { titleEn: 'XSS Test', linkUrl: 'javascript:alert(1)' })).status).toBe(422);
   });
 });
