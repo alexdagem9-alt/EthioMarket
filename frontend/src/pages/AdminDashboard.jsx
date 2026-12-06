@@ -257,6 +257,14 @@ function AdminCategories() {
   );
 }
 
+const NEXT_STATUSES = {
+  pending: ['confirmed', 'cancelled'],
+  confirmed: ['processing', 'cancelled'],
+  processing: ['shipped', 'cancelled'],
+  shipped: ['out_for_delivery'],
+  out_for_delivery: ['delivered'],
+};
+
 function AdminOrders() {
   const { t, i18n } = useTranslation();
   const { notify, explain } = useApp();
@@ -300,7 +308,7 @@ function AdminOrders() {
               <div key={p.id} className="border border-ink/15 rounded-lg p-3 space-y-2">
                 <div className="flex justify-between items-center"><b>{p.store_name}</b><Badge tone={statusTone(p.status)}>{p.status}</Badge></div>
                 <div className="flex flex-wrap gap-1">
-                  {['confirmed', 'processing', 'shipped', 'out_for_delivery', 'delivered', 'cancelled'].map((st) => (
+                  {(NEXT_STATUSES[p.status] || []).map((st) => (
                     <button key={st} onClick={() => movePkg(p.id, st)} className="btn-ghost !min-h-[30px] !px-2 text-xs">{t(`orders.statuses.${st}`)}</button>
                   ))}
                 </div>
@@ -365,9 +373,9 @@ function AdminOperations() {
       {zones && (
         <section className="space-y-2">
           <h2 className="stencil text-xl text-forest-deep">{t('admin.zones')}</h2>
-          <Table head={[t('checkout.region'), t('checkout.delivery'), t('checkout.free'), 'ETA (days)']}>
+          <Table head={[t('checkout.region'), t('checkout.delivery'), t('checkout.free'), 'ETA (days)', t('orders.status')]}>
             {zones.map((z) => (
-              <tr key={z.id}><td className="p-3 font-medium">{z.region}</td><td className="p-3 tabular-nums">{etb(z.fee, i18n.language)}</td><td className="p-3 tabular-nums">{z.free_delivery_threshold ? etb(z.free_delivery_threshold, i18n.language) : '—'}</td><td className="p-3">{z.eta_min_days}–{z.eta_max_days}</td></tr>
+              <tr key={z.id}><td className="p-3 font-medium">{z.region}{z.city ? ` (${z.city})` : ''}</td><td className="p-3 tabular-nums">{etb(z.fee, i18n.language)}</td><td className="p-3 tabular-nums">{z.free_delivery_threshold ? etb(z.free_delivery_threshold, i18n.language) : '—'}</td><td className="p-3">{z.eta_min_days}–{z.eta_max_days}</td><td className="p-3"><Badge tone={z.is_available ? 'leaf' : 'ember'}>{z.is_available ? 'active' : 'unavailable'}</Badge></td></tr>
             ))}
           </Table>
         </section>

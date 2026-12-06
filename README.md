@@ -25,7 +25,7 @@ npm run dev                             # API http://localhost:4000 | Web http:/
 
 Run integration tests:
 ```bash
-npm test                                # runs 24 Vitest + Supertest integration tests
+npm test                                # runs 28 Vitest + Supertest integration tests
 ```
 
 ### Demo Accounts (Password: `Passw0rd!`)

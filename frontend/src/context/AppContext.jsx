@@ -6,7 +6,7 @@ const Ctx = createContext(null);
 export const useApp = () => useContext(Ctx);
 
 export function AppProvider({ children }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [user, setUser] = useState(null);
   const [ready, setReady] = useState(false);
   const [cart, setCart] = useState({ items: [], subtotal: '0.00' });
@@ -59,7 +59,7 @@ export function AppProvider({ children }) {
   useEffect(() => {
     if (user?.role === 'customer') { loadCart(); loadWishlist(); }
     else { setCart({ items: [], subtotal: '0.00' }); setWishlistIds(new Set()); }
-  }, [user, loadCart, loadWishlist]);
+  }, [user, i18n.language, loadCart, loadWishlist]);
 
   const logout = async () => { await api.post('/auth/logout').catch(() => {}); setUser(null); };
   const cartCount = cart.items.reduce((s, i) => s + i.quantity, 0);

@@ -118,6 +118,7 @@ export const Spinner = () => {
 export const ErrorState = ({ msg }) => <p className="p-6 text-center text-ember font-semibold" role="alert">{msg}</p>;
 
 export function useFetch(url, params, deps = []) {
+  const { i18n } = useTranslation();
   const [state, set] = useState({ data: null, meta: null, loading: Boolean(url), error: null });
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
@@ -128,7 +129,7 @@ export function useFetch(url, params, deps = []) {
       .then((r) => !off && set({ data: r.data.data, meta: r.data.meta, loading: false, error: null }))
       .catch((e) => !off && set({ data: null, meta: null, loading: false, error: e }));
     return () => { off = true; };
-  }, [url, JSON.stringify(params), ...deps]);
+  }, [url, JSON.stringify(params), i18n.language, ...deps]);
   return state;
 }
 

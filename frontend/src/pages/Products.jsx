@@ -170,7 +170,7 @@ export function ProductDetail() {
     setQty(1);
     setZoomOpen(false);
     if (p?.variants?.length) setVid(p.variants[0].id);
-  }, [p]);
+  }, [p?.id]);
 
   if (loading || (!p && !error)) return <Spinner />;
   if (error) return <ErrorState msg={explain(error)} />;
@@ -296,31 +296,35 @@ export function ProductDetail() {
             {out ? t('product.outOfStock') : v.stock_quantity <= 5 ? t('product.lowStock', { count: v.stock_quantity }) : t('product.inStock', { count: v.stock_quantity })}
           </p>
 
-          <div className="flex gap-3 items-end flex-wrap">
-            <Field label={t('product.qty')}>
-              <div className="inline-flex items-center border border-ink/25 rounded-lg bg-white overflow-hidden">
-                <button type="button" className="px-3 h-[42px] font-bold hover:bg-sack/40" onClick={() => setQty(Math.max(1, qty - 1))}>−</button>
-                <input
-                  className="w-14 h-[42px] text-center font-semibold border-x border-ink/15 focus:outline-none"
-                  type="number"
-                  min="1"
-                  max={Math.min(99, v?.stock_quantity || 1)}
-                  value={qty}
-                  onChange={(e) => setQty(Math.max(1, Math.min(v?.stock_quantity || 99, Number(e.target.value) || 1)))}
-                />
-                <button type="button" className="px-3 h-[42px] font-bold hover:bg-sack/40" onClick={() => setQty(Math.min(v?.stock_quantity || 99, qty + 1))}>+</button>
-              </div>
-            </Field>
-            <button className="btn-primary flex-1 min-w-[170px]" disabled={out || busy} onClick={add}>{t('product.addToCart')}</button>
-            <button
-              type="button"
-              className={`btn-ghost ${saved ? '!border-ember !text-ember bg-ember/5' : ''}`}
-              onClick={wish}
-            >
-              <Heart size={18} className={saved ? 'fill-current' : ''} />
-              {saved ? t('product.savedWish') : t('product.wish')}
-            </button>
-          </div>
+          {(!user || user.role === 'customer') ? (
+            <div className="flex gap-3 items-end flex-wrap">
+              <Field label={t('product.qty')}>
+                <div className="inline-flex items-center border border-ink/25 rounded-lg bg-white overflow-hidden">
+                  <button type="button" className="px-3 h-[42px] font-bold hover:bg-sack/40" onClick={() => setQty(Math.max(1, qty - 1))}>−</button>
+                  <input
+                    className="w-14 h-[42px] text-center font-semibold border-x border-ink/15 focus:outline-none"
+                    type="number"
+                    min="1"
+                    max={Math.min(99, v?.stock_quantity || 1)}
+                    value={qty}
+                    onChange={(e) => setQty(Math.max(1, Math.min(v?.stock_quantity || 99, Number(e.target.value) || 1)))}
+                  />
+                  <button type="button" className="px-3 h-[42px] font-bold hover:bg-sack/40" onClick={() => setQty(Math.min(v?.stock_quantity || 99, qty + 1))}>+</button>
+                </div>
+              </Field>
+              <button className="btn-primary flex-1 min-w-[170px]" disabled={out || busy} onClick={add}>{t('product.addToCart')}</button>
+              <button
+                type="button"
+                className={`btn-ghost ${saved ? '!border-ember !text-ember bg-ember/5' : ''}`}
+                onClick={wish}
+              >
+                <Heart size={18} className={saved ? 'fill-current' : ''} />
+                {saved ? t('product.savedWish') : t('product.wish')}
+              </button>
+            </div>
+          ) : (
+            <p className="text-xs text-ink/65 parcel p-3 bg-sack/25">{t('product.customerOnly')}</p>
+          )}
 
           <div className="parcel p-4 space-y-2 text-sm bg-cream/60">
             <div className="flex items-center gap-2">

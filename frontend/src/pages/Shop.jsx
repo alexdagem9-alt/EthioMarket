@@ -7,13 +7,38 @@ import { useApp } from '../context/AppContext';
 import { Img, Spinner, ErrorState, Field, Badge, statusTone, useFetch, Price } from '../components/ui';
 import { etb, newKey, date } from '../utils/format';
 
+function CartQty({ value, onCommit, label }) {
+  const [val, setVal] = useState(String(value));
+  useEffect(() => { setVal(String(value)); }, [value]);
+  const commit = (next) => {
+    const n = Math.trunc(Number(next));
+    if (!Number.isInteger(n) || n < 1 || n > 99) { setVal(String(value)); return; }
+    if (n !== value) onCommit(n);
+    else setVal(String(value));
+  };
+  return (
+    <input
+      type="number"
+      min="1"
+      max="99"
+      className="input !w-20 text-center"
+      aria-label={label}
+      value={val}
+      onChange={(e) => setVal(e.target.value)}
+      onBlur={() => commit(val)}
+      onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); commit(val); } }}
+    />
+  );
+}
+
 export function Cart() {
   const { t, i18n } = useTranslation();
   const { user, cart, setCart, loadCart, explain, notify } = useApp();
   const lang = i18n.language;
   if (!user) return <div className="text-center p-10 parcel max-w-md mx-auto"><p>{t('cart.signin')}</p><Link className="btn-primary mt-4" to="/login">{t('nav.login')}</Link></div>;
   const upd = async (id, q) => { try { setCart((await api.put(`/cart/items/${id}`, { quantity: q })).data.data); } catch (e) { notify(explain(e), 'err'); loadCart(); } };
-  const rm = async (id) => setCart((await api.delete(`/cart/items/${id}`)).data.data);
+  const rm = async (id) => { try { setCart((await api.delete(`/cart/items/${id}`)).data.data); } catch (e) { notify(explain(e), 'err'); loadCart(); } };
+  const hasUnavailable = cart.items.some((i) => !i.available);
   return (
     <div className="max-w-3xl mx-auto">
       <h1 className="stencil text-3xl text-forest-deep mb-4">{t('cart.title')}</h1>
@@ -33,22 +58,16 @@ export function Cart() {
                   <p className="text-sm text-ink/70">{etb(i.unit_price, lang)} · {i.store_name}</p>
                   {!i.available && <p className="text-ember text-sm font-semibold">{t('cart.unavailable')}</p>}
                 </div>
-                <input
-                  type="number"
-                  min="1"
-                  max="99"
-                  className="input !w-20 text-center"
-                  aria-label={t('product.qty')}
-                  defaultValue={i.quantity}
-                  onBlur={(e) => Number(e.target.value) !== i.quantity && upd(i.id, Number(e.target.value))}
-                />
+                <CartQty value={i.quantity} onCommit={(q) => upd(i.id, q)} label={t('product.qty')} />
                 <button className="btn-ghost !px-2.5" onClick={() => rm(i.id)} aria-label={t('cart.remove')}><Trash2 size={18} /></button>
               </li>
             ))}
           </ul>
           <div className="parcel p-4 mt-4 flex flex-wrap items-center justify-between gap-3">
             <span className="font-semibold text-lg">{t('cart.subtotal')}: <b className="tabular-nums text-forest">{etb(cart.subtotal, lang)}</b></span>
-            <Link to="/checkout" className="btn-primary">{t('cart.checkout')}</Link>
+            {hasUnavailable
+              ? <span className="text-sm text-ember font-semibold">{t('cart.unavailable')}</span>
+              : <Link to="/checkout" className="btn-primary">{t('cart.checkout')}</Link>}
           </div>
         </>
       )}
@@ -136,11 +155,22 @@ export function Checkout() {
     }
   }, [user, addrs]);
 
-  const zone = useMemo(() => zones?.find((z) => z.region === f.region && z.city === null) || zones?.find((z) => z.region === f.region), [zones, f.region]);
+  const zone = useMemo(() => {
+    if (!zones) return null;
+    const city = (f.city || '').trim().toLowerCase();
+    return zones.find((z) => z.region === f.region && z.city && z.city.toLowerCase() === city)
+      || zones.find((z) => z.region === f.region && z.city === null)
+      || zones.find((z) => z.region === f.region);
+  }, [zones, f.region, f.city]);
+  const zoneAvailable = Boolean(zone && zone.is_available);
   const sub = Number(cart.subtotal);
-  const free = zone && zone.free_delivery_threshold !== null && sub >= Number(zone.free_delivery_threshold);
-  const fee = !zone ? 0 : free ? 0 : Number(zone.fee);
-  const disc = cp ? Number(cp.discount) : 0;
+  const free = zoneAvailable && zone.free_delivery_threshold !== null && sub >= Number(zone.free_delivery_threshold);
+  const fee = !zoneAvailable ? 0 : free ? 0 : Number(zone.fee);
+  const disc = cp
+    ? (cp.type === 'free_delivery'
+      ? (cp.maxDiscount ? Math.min(fee, Number(cp.maxDiscount)) : fee)
+      : Number(cp.discount))
+    : 0;
   const total = Math.max(0, sub - disc + fee);
 
   const pickAddress = (a) => {
@@ -155,7 +185,7 @@ export function Checkout() {
     }));
   };
 
-  const applyCoupon = async () => { try { setCp((await api.post('/coupons/validate', { code: coupon })).data.data); } catch (e) { setCp(null); notify(explain(e), 'err'); } };
+  const applyCoupon = async () => { try { setCp((await api.post('/coupons/validate', { code: coupon, region: f.region, city: f.city })).data.data); } catch (e) { setCp(null); notify(explain(e), 'err'); } };
 
   const place = async (e) => {
     e.preventDefault();
@@ -203,7 +233,7 @@ export function Checkout() {
             </Field>
             <Field label={t('checkout.city')}><input required className="input" value={f.city} onChange={set('city')} /></Field>
           </div>
-          {zone ? (
+          {zoneAvailable ? (
             <p className="text-xs text-forest flex items-center gap-1.5">
               <Truck size={14} /> {t('checkout.etaDays', { min: zone.eta_min_days, max: zone.eta_max_days })}
               {zone.free_delivery_threshold && ` · ${t('checkout.freeOver', { amount: etb(zone.free_delivery_threshold, lang) })}`}
@@ -258,7 +288,7 @@ export function Checkout() {
           <div className="flex justify-between text-lg font-bold border-t border-ink/15 pt-2 text-forest-deep"><dt>{t('checkout.total')}</dt><dd>{etb(total, lang)}</dd></div>
         </dl>
         <p className="text-xs text-ink/60">{t('checkout.vatNote')}</p>
-        <button className="btn-primary w-full" disabled={busy || !zone}>{busy ? t('checkout.placing') : t('checkout.place')}</button>
+        <button className="btn-primary w-full" disabled={busy || !zoneAvailable}>{busy ? t('checkout.placing') : t('checkout.place')}</button>
       </aside>
     </form>
   );
@@ -331,6 +361,7 @@ export function OrderDetail({ id }) {
   if (error) return <ErrorState msg={explain(error)} />;
   if (!o) return <Spinner />;
   const cancel = async () => { try { await api.post(`/orders/${id}/cancel`); setN(n + 1); } catch (e) { notify(explain(e), 'err'); } };
+  const resolveMock = async (outcome) => { try { await api.post(`/payments/mock/${o.payment.id}/resolve`, { outcome }); setN(n + 1); } catch (e) { notify(explain(e), 'err'); } };
   const canCancel = !['shipped', 'out_for_delivery', 'delivered', 'cancelled'].includes(o.status) && o.packages.every((p) => !['shipped', 'out_for_delivery', 'delivered'].includes(p.status));
 
   return (
@@ -346,7 +377,14 @@ export function OrderDetail({ id }) {
             <Badge tone={statusTone(p.status)}>{t(`orders.statuses.${p.status}`)}</Badge>
           </div>
           <ul className="text-sm space-y-1">
-            {p.items.map((i) => <li key={i.id} className="flex justify-between"><span>{i.quantity} × {i.name}</span><span className="tabular-nums">{etb(i.line_total, lang)}</span></li>)}
+            {p.items.map((i) => (
+              <li key={i.id} className="flex justify-between gap-2">
+                <Link to={`/products/${i.product_id}`} className="hover:underline">
+                  {i.quantity} × {i.name}{i.variant ? ` (${i.variant})` : ''}
+                </Link>
+                <span className="tabular-nums">{etb(i.line_total, lang)}</span>
+              </li>
+            ))}
           </ul>
           <ol className="border-l-2 border-gold pl-3 space-y-1 text-sm" aria-label={t('orders.timeline')}>
             {p.history.map((h, k) => <li key={k}><span className="font-medium">{t(`orders.statuses.${h.to_status}`)}</span> <span className="text-ink/60">· {date(h.created_at, lang)}</span></li>)}
@@ -359,6 +397,12 @@ export function OrderDetail({ id }) {
         <div className="flex justify-between"><span>{t('checkout.delivery')}</span><span>{etb(o.deliveryFee, lang)}</span></div>
         <div className="flex justify-between font-bold text-base border-t border-ink/15 pt-2"><span>{t('checkout.total')}</span><span>{etb(o.grandTotal, lang)}</span></div>
         <p className="text-xs text-ink/70 pt-1">{t('orders.payment')}: {o.payment?.provider === 'cod' ? t('checkout.cod') : 'TEST'} · {o.payment?.status}</p>
+        {o.payment?.provider === 'mock' && o.payment?.status === 'pending' && o.status !== 'cancelled' && (
+          <div className="flex gap-2 pt-2">
+            <button type="button" className="btn-primary !min-h-[38px] text-xs" onClick={() => resolveMock('success')}>{t('checkout.payNow')}</button>
+            <button type="button" className="btn-ghost !min-h-[38px] text-xs" onClick={() => resolveMock('fail')}>{t('checkout.failPay')}</button>
+          </div>
+        )}
       </div>
       {canCancel && <button className="btn-ghost text-ember" onClick={cancel}>{t('orders.cancel')}</button>}
     </div>
