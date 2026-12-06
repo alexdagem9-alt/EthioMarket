@@ -1,0 +1,64 @@
+@import '@fontsource/source-sans-3/400.css';
+@import '@fontsource/source-sans-3/600.css';
+@import '@fontsource/saira-stencil-one/400.css';
+@import '@fontsource/noto-sans-ethiopic/400.css';
+@import '@fontsource/noto-sans-ethiopic/700.css';
+@import '@fontsource/noto-serif-ethiopic/700.css';
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { --lh: 1.55; }
+html { scroll-behavior: smooth; }
+html[lang='am'] { --lh: 1.75; }
+html[lang='am'] body { font-family: 'Noto Sans Ethiopic', 'Source Sans 3', sans-serif; }
+
+body {
+  @apply bg-cream text-ink antialiased;
+  line-height: var(--lh);
+  background-image: radial-gradient(rgba(30, 27, 22, 0.03) 1px, transparent 1px);
+  background-size: 6px 6px;
+}
+
+:focus-visible { outline: 3px solid #C99A2E; outline-offset: 2px; }
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 min-h-[44px] px-5 rounded-lg font-semibold border border-ink/20 transition-all duration-200 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+  .btn-primary {
+    @apply btn bg-forest text-cream border-forest-deep hover:bg-forest-deep shadow-sm hover:shadow-md;
+  }
+  .btn-gold {
+    @apply btn bg-gold text-ink border-gold hover:brightness-95 shadow-sm;
+  }
+  .btn-ghost {
+    @apply btn bg-white/70 text-ink border-ink/20 hover:bg-sack/50 hover:border-ink/40;
+  }
+  .input {
+    @apply w-full min-h-[44px] px-3.5 rounded-lg border border-ink/25 bg-white/90 text-ink placeholder:text-ink/45 transition focus:bg-white focus:border-forest;
+  }
+  .label { @apply block text-sm font-semibold text-ink/85 mb-1.5; }
+  .stencil { @apply font-stencil uppercase tracking-wide; }
+  html[lang='am'] .stencil { font-family: 'Noto Serif Ethiopic', serif; text-transform: none; font-weight: 700; }
+
+  .parcel {
+    @apply bg-white/95 border border-ink/15 rounded-xl relative shadow-sm transition-all duration-200;
+  }
+  .card-lift {
+    @apply parcel hover:-translate-y-0.5 hover:shadow-lg hover:border-forest/35;
+  }
+  .tilet {
+    height: 6px;
+    background: repeating-linear-gradient(90deg, #1F4D3A 0 18px, #C99A2E 18px 36px, #B5452B 36px 54px, transparent 54px 62px);
+    opacity: 0.92;
+  }
+  .price-tag {
+    @apply inline-flex items-baseline gap-1 bg-gold/25 text-forest-deep border border-gold/50 rounded-md px-2.5 py-0.5 font-bold tabular-nums;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { animation: none !important; transition: none !important; }
+}

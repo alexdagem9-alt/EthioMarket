@@ -1,0 +1,51 @@
+{
+  "brand": "Ethio Market",
+  "slogan": "Shop Local. Support Ethiopia.",
+  "tagline": "Discover Ethiopia. Shop Local.",
+  "nav": { "shop": "Shop", "wishlist": "Wishlist", "cart": "Cart", "account": "Account", "orders": "My orders", "login": "Sign in", "register": "Create account", "logout": "Sign out", "sell": "Sell with us", "seller": "Seller dashboard", "admin": "Admin", "search": "Search coffee, clothing, electronics…" },
+  "home": {
+    "headline1": "Made in Ethiopia.", "headline2": "Bought from the maker.",
+    "heroDesc": "Curated Ethiopian coffee, traditional textiles, spices, artisan crafts, and everyday electronics delivered across Ethiopian regions.",
+    "shopNow": "Shop Now", "exploreCategories": "Explore Categories", "cta": "Browse products", "viewAll": "View all",
+    "categories": "Shop by category", "categoriesSub": "Explore authentic local crafts, pantry staples, fashion, and modern essentials",
+    "itemsCount": "{{count}} items",
+    "featured": "Featured", "trending": "Trending now", "trendingSub": "Top-rated picks across Ethio Market",
+    "best": "Best selling", "bestSub": "Most ordered items by customers",
+    "new": "New arrivals", "newSub": "Freshly listed by verified local sellers",
+    "offers": "Special offers", "shopOffers": "View all deals",
+    "localShowcase": "Ethiopian Local Showcase", "localShowcaseSub": "Heritage craftsmanship directly from Ethiopian makers",
+    "makers": "Featured sellers", "makersSub": "Verified shops across Addis Ababa, Hawassa, and Bahir Dar",
+    "customerReviews": "Customer reviews", "customerReviewsSub": "Feedback from verified Ethio Market shoppers",
+    "sample": "Sample data", "newsletter": "Get updates", "subscribe": "Subscribe", "email": "Email address", "subscribed": "Thanks, you are subscribed."
+  },
+  "footer": {
+    "explore": "Marketplace",
+    "payments": "Ethiopian Checkout & Delivery",
+    "paymentNote": "Cash on Delivery is available across supported regions. Telebirr & CBE Birr provider adapters await official merchant credentials."
+  },
+  "product": {
+    "addToCart": "Add to cart", "added": "Added to cart", "outOfStock": "Out of stock",
+    "inStock": "{{count}} in stock", "lowStock": "Only {{count}} left", "sold": "sold",
+    "reviews": "Reviews", "noReviews": "No reviews yet", "soldBy": "Sold by", "related": "You may also like",
+    "specs": "Details", "wish": "Save", "savedWish": "Saved", "variant": "Option", "qty": "Quantity",
+    "writeReview": "Write a review", "rating": "Rating", "reviewTitle": "Title", "reviewBody": "Your review", "submit": "Submit",
+    "zoom": "Enlarge image", "deliveryNote": "Delivered across Addis Ababa (1–2 days) and major regional cities (2–8 days)."
+  },
+  "list": {
+    "title": "All products", "filters": "Filters", "clear": "Clear", "category": "Category", "all": "All",
+    "price": "Price (ETB)", "min": "Min", "max": "Max", "minRating": "Minimum rating", "sort": "Sort",
+    "inStock": "In stock only", "onSale": "On sale", "none": "No products match.", "resultsCount": "{{count}} products found",
+    "prev": "Previous", "next": "Next",
+    "sorts": { "newest": "Newest", "popular": "Most popular", "price_asc": "Price: low to high", "price_desc": "Price: high to low", "rating": "Top rated" }
+  },
+  "wishlist": { "empty": "Your wishlist is empty.", "signin": "Sign in to view your saved wishlist", "saved": "Saved to wishlist", "removed": "Removed from wishlist" },
+  "account": { "profile": "Customer Profile", "security": "Change Password", "currentPassword": "Current password", "newPassword": "New password", "updatePassword": "Update password", "addresses": "Delivery Addresses", "addAddress": "Add Address", "addrLabel": "Label (e.g. Home)", "defaultAddr": "Default", "makeDefault": "Set default" },
+  "cart": { "title": "Your cart", "empty": "Your cart is empty.", "subtotal": "Subtotal", "checkout": "Checkout", "remove": "Remove", "unavailable": "No longer available in this quantity", "signin": "Sign in to use your cart" },
+  "checkout": { "title": "Checkout", "savedAddresses": "Saved addresses", "address": "Delivery address", "fullName": "Full name", "phone": "Phone", "region": "Region", "city": "City", "line": "Street / landmark", "notes": "Delivery notes (optional)", "payment": "Payment", "cod": "Cash on delivery", "mock": "TEST PAYMENT (sandbox)", "mockNote": "Sandbox only — no real money moves.", "providerPending": "Awaiting official merchant credentials & provider approval.", "coupon": "Coupon code", "apply": "Apply", "discount": "Discount", "delivery": "Delivery", "free": "Free", "freeOver": "Free over {{amount}}", "etaDays": "Estimated delivery: {{min}}–{{max}} days", "total": "Total", "place": "Place order", "placing": "Placing order…", "thanks": "Thank you! Order placed.", "orderNo": "Order number", "payNow": "Approve test payment", "failPay": "Fail test payment", "vatNote": "Prices include applicable taxes." },
+  "orders": { "title": "My orders", "none": "You have no orders yet.", "status": "Status", "package": "Package from", "cancel": "Cancel order", "timeline": "Tracking", "payment": "Payment", "placed": "Placed", "statuses": { "pending": "Pending", "confirmed": "Confirmed", "processing": "Processing", "shipped": "Shipped", "out_for_delivery": "Out for delivery", "delivered": "Delivered", "cancelled": "Cancelled" } },
+  "auth": { "email": "Email or phone", "password": "Password", "fullName": "Full name", "phone": "Phone (optional)", "emailOnly": "Email (optional)", "login": "Sign in", "register": "Create account", "noAccount": "New here?", "haveAccount": "Already have an account?" },
+  "seller": { "apply": "Become a seller", "business": "Business name", "applyHint": "Your application will be reviewed by our team.", "pending": "Your application is pending review.", "rejected": "Application rejected", "overview": "Overview", "products": "Products", "orders": "Orders", "storeProfile": "Store profile", "revenue": "Revenue", "pendingOrders": "Pending orders", "lowStock": "Low stock", "topProducts": "Top selling items", "newProduct": "New product", "editProduct": "Edit product", "nameEn": "Name (English)", "nameAm": "Name (Amharic)", "descEn": "Description (English)", "descAm": "Description (Amharic)", "price": "Price (ETB)", "salePrice": "Sale price (optional)", "stock": "Stock", "inventory": "Inventory", "imageFit": "Image display mode", "uploadPhotos": "Upload product photos", "chooseFiles": "Upload photos (JPEG / PNG / WebP)", "uploaded": "Photos uploaded", "addUrl": "Add URL", "imageUrl": "Image URL (https or /images/...)", "save": "Save", "confirmDelete": "Archive this product?", "moveTo": "Move to", "analytics": "Sales, last 30 days" },
+  "admin": { "overview": "Overview", "users": "Users", "sellers": "Sellers", "products": "Products", "categories": "Categories", "orders": "Orders", "reviews": "Reviews", "operations": "Zones & Coupons", "settings": "Settings", "actions": "Actions", "suspend": "Suspend", "reactivate": "Reactivate", "addCategory": "Add category", "addCoupon": "Add coupon", "zones": "Delivery zones", "coupons": "Coupons", "banners": "Banners", "hide": "Hide", "show": "Show", "salesAnalytics": "Platform revenue (last 30 days)", "auditLogs": "Recent platform activity", "approve": "Approve", "reject": "Reject", "reason": "Reason", "customers": "Customers", "pendingSellers": "Pending sellers", "pendingProducts": "Pending products", "moderation": "Require approval for new products", "announcement": "Site announcement", "none": "Nothing to review." },
+  "common": { "loading": "Loading…", "error": "Something went wrong. Please try again.", "etb": "ETB", "save": "Save", "cancel": "Cancel", "back": "Back", "demo": "Sample data" },
+  "errors": { "INVALID_CREDENTIALS": "Wrong email/phone or password.", "ACCOUNT_EXISTS": "An account with these details already exists.", "INSUFFICIENT_STOCK": "Not enough stock for one of your items.", "COUPON_INVALID": "This coupon cannot be used.", "DELIVERY_UNAVAILABLE": "We do not deliver to this area yet.", "CART_EMPTY": "Your cart is empty.", "VALIDATION_FAILED": "Please check the details you entered.", "INVALID_IMAGE": "Only JPEG, PNG, or WebP images up to 5 MB are allowed.", "WEAK_PASSWORD": "Password must be at least 8 characters and not common.", "ACCOUNT_SUSPENDED": "This account is suspended.", "RATE_LIMITED": "Too many attempts. Please wait a few minutes.", "CANNOT_CANCEL": "This order has already shipped.", "NOT_VERIFIED_BUYER": "You can review after a delivered purchase.", "ALREADY_REVIEWED": "You already reviewed this product.", "INVALID_TRANSITION": "That status change is not allowed.", "FORBIDDEN": "You do not have access.", "NOT_FOUND": "Not found." }
+}

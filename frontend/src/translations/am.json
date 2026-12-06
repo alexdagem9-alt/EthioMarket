@@ -1,0 +1,51 @@
+{
+  "brand": "ኢትዮ ማርኬት",
+  "slogan": "የአካባቢዎን ይግዙ። ኢትዮጵያን ይደግፉ።",
+  "tagline": "ኢትዮጵያን ያግኙ። የአካባቢዎን ይደግፉ።",
+  "nav": { "shop": "ግዢ", "wishlist": "የምኞት ዝርዝር", "cart": "ጋሪ", "account": "መለያ", "orders": "ትዕዛዞቼ", "login": "ግባ", "register": "መለያ ክፈት", "logout": "ውጣ", "sell": "ከእኛ ጋር ይሽጡ", "seller": "የሻጭ ዳሽቦርድ", "admin": "አስተዳዳሪ", "search": "ቡና፣ ልብስ፣ ኤሌክትሮኒክስ ይፈልጉ…" },
+  "home": {
+    "headline1": "በኢትዮጵያ የተሠራ።", "headline2": "ከሠሪው በቀጥታ።",
+    "heroDesc": "ጥራት ያለው የኢትዮጵያ ቡና፣ ባህላዊ ልብሶች፣ ቅመማ ቅመሞች፣ የእጅ ሥራዎች እና ዘመናዊ ዕቃዎች በመላው ኢትዮጵያ ይደርሳሉ።",
+    "shopNow": "አሁን ይግዙ", "exploreCategories": "ምድቦችን ይመልከቱ", "cta": "ምርቶችን ይመልከቱ", "viewAll": "ሁሉንም ይመልከቱ",
+    "categories": "በምድብ ይግዙ", "categoriesSub": "ባህላዊ የእጅ ሥራዎችን፣ ቅመማ ቅመምን፣ ፋሽንን እና ዘመናዊ ዕቃዎችን ያግኙ",
+    "itemsCount": "{{count}} ዕቃዎች",
+    "featured": "ተመራጭ", "trending": "በብዛት የሚታዩ", "trendingSub": "ከፍተኛ ደረጃ ያላቸው ተመራጭ ምርቶች",
+    "best": "ብዙ የሚሸጡ", "bestSub": "በደንበኞች በብዛት የታዘዙ ምርቶች",
+    "new": "አዳዲስ", "newSub": "በተረጋገጡ ሻጮች የገቡ አዳዲስ ምርቶች",
+    "offers": "ልዩ ቅናሾች", "shopOffers": "ቅናሾችን ይመልከቱ",
+    "localShowcase": "የኢትዮጵያ አካባቢያዊ ምርቶች", "localShowcaseSub": "ከኢትዮጵያ ባለሙያዎችና አምራቾች በቀጥታ",
+    "makers": "ተመራጭ ሻጮች", "makersSub": "በአዲስ አበባ፣ ሐዋሳ እና ባሕር ዳር ያሉ የተረጋገጡ መደብሮች",
+    "customerReviews": "የደንበኞች ግምገማ", "customerReviewsSub": "ከተረጋገጡ ገዢዎች የተሰጠ አስተያየት",
+    "sample": "ናሙና መረጃ", "newsletter": "ዜና ይቀበሉ", "subscribe": "ይመዝገቡ", "email": "ኢሜይል", "subscribed": "እናመሰግናለን፣ ተመዝግበዋል።"
+  },
+  "footer": {
+    "explore": "ገበያ",
+    "payments": "ክፍያ እና መላኪያ",
+    "paymentNote": "ሲደርስ በጥሬ ገንዘብ መክፈል ይቻላል። ቴሌብር እና ሲቢኢ ብር የነጋዴ ፈቃድ ሲገኝ ይከፈታሉ።"
+  },
+  "product": {
+    "addToCart": "ወደ ጋሪ ጨምር", "added": "ወደ ጋሪ ተጨምሯል", "outOfStock": "አልቋል",
+    "inStock": "{{count}} ይገኛል", "lowStock": "{{count}} ብቻ ቀርተዋል", "sold": "ተሽጧል",
+    "reviews": "ግምገማዎች", "noReviews": "ገና ግምገማ የለም", "soldBy": "ሻጭ", "related": "ሊወዷቸው ይችላሉ",
+    "specs": "ዝርዝር", "wish": "አስቀምጥ", "savedWish": "ተቀምጧል", "variant": "አማራጭ", "qty": "ብዛት",
+    "writeReview": "ግምገማ ይጻፉ", "rating": "ደረጃ", "reviewTitle": "ርዕስ", "reviewBody": "ግምገማዎ", "submit": "ላክ",
+    "zoom": "ምስሉን አሳድግ", "deliveryNote": "በአዲስ አበባ (1–2 ቀናት) እና በክልል ከተሞች (2–8 ቀናት) ይደርሳል።"
+  },
+  "list": {
+    "title": "ሁሉም ምርቶች", "filters": "ማጣሪያ", "clear": "አጽዳ", "category": "ምድብ", "all": "ሁሉም",
+    "price": "ዋጋ (ብር)", "min": "ዝቅተኛ", "max": "ከፍተኛ", "minRating": "ዝቅተኛ ደረጃ", "sort": "ደርድር",
+    "inStock": "የሚገኙ ብቻ", "onSale": "ቅናሽ ያላቸው", "none": "ምንም ምርት አልተገኘም።", "resultsCount": "{{count}} ምርቶች ተገኝተዋል",
+    "prev": "ቀዳሚ", "next": "ቀጣይ",
+    "sorts": { "newest": "አዲስ", "popular": "ተወዳጅ", "price_asc": "ዋጋ፡ ከዝቅተኛ", "price_desc": "ዋጋ፡ ከከፍተኛ", "rating": "ከፍተኛ ደረጃ" }
+  },
+  "wishlist": { "empty": "የምኞት ዝርዝርዎ ባዶ ነው።", "signin": "የምኞት ዝርዝርዎን ለማየት ይግቡ", "saved": "ወደ የምኞት ዝርዝር ተቀምጧል", "removed": "ከምኞት ዝርዝር ተወግዷል" },
+  "account": { "profile": "የደንበኛ መገለጫ", "security": "የይለፍ ቃል ቀይር", "currentPassword": "የአሁኑ የይለፍ ቃል", "newPassword": "አዲስ የይለፍ ቃል", "updatePassword": "የይለፍ ቃል አዘምን", "addresses": "የመላኪያ አድራሻዎች", "addAddress": "አድራሻ ጨምር", "addrLabel": "ስም (ለምሳሌ ቤት)", "defaultAddr": "ዋና", "makeDefault": "ዋና አድርግ" },
+  "cart": { "title": "ጋሪዎ", "empty": "ጋሪዎ ባዶ ነው።", "subtotal": "ድምር", "checkout": "ክፍያ ይቀጥሉ", "remove": "አስወግድ", "unavailable": "በዚህ ብዛት አይገኝም", "signin": "ጋሪዎን ለመጠቀም ይግቡ" },
+  "checkout": { "title": "ክፍያ", "savedAddresses": "የተቀመጡ አድራሻዎች", "address": "የመላኪያ አድራሻ", "fullName": "ሙሉ ስም", "phone": "ስልክ", "region": "ክልል", "city": "ከተማ", "line": "ጎዳና / ምልክት", "notes": "ማስታወሻ (አማራጭ)", "payment": "የክፍያ ዘዴ", "cod": "ሲደርስ በጥሬ ገንዘብ", "mock": "የሙከራ ክፍያ (ሳንድቦክስ)", "mockNote": "ለሙከራ ብቻ — እውነተኛ ገንዘብ አይንቀሳቀስም።", "providerPending": "የነጋዴ ፈቃድ እና የአገልግሎት አቅራቢ ማረጋገጫ ያስፈልጋል።", "coupon": "የኩፖን ኮድ", "apply": "ተግብር", "discount": "ቅናሽ", "delivery": "መላኪያ", "free": "ነጻ", "freeOver": "ከ{{amount}} በላይ ነጻ", "etaDays": "የመድረሻ ጊዜ፡ {{min}}–{{max}} ቀናት", "total": "ጠቅላላ", "place": "ትዕዛዝ ላክ", "placing": "በመላክ ላይ…", "thanks": "እናመሰግናለን! ትዕዛዝዎ ተልኳል።", "orderNo": "የትዕዛዝ ቁጥር", "payNow": "የሙከራ ክፍያ አጽድቅ", "failPay": "የሙከራ ክፍያ አሳንስ", "vatNote": "ዋጋዎች ግብርን ያካትታሉ።" },
+  "orders": { "title": "ትዕዛዞቼ", "none": "ገና ምንም ትዕዛዝ የለዎትም።", "status": "ሁኔታ", "package": "ጥቅል ከ", "cancel": "ትዕዛዝ ሰርዝ", "timeline": "ክትትል", "payment": "ክፍያ", "placed": "የታዘዘበት", "statuses": { "pending": "በመጠባበቅ ላይ", "confirmed": "ተረጋግጧል", "processing": "በዝግጅት ላይ", "shipped": "ተልኳል", "out_for_delivery": "ለማድረስ ወጥቷል", "delivered": "ደርሷል", "cancelled": "ተሰርዟል" } },
+  "auth": { "email": "ኢሜይል ወይም ስልክ", "password": "የይለፍ ቃል", "fullName": "ሙሉ ስም", "phone": "ስልክ (አማራጭ)", "emailOnly": "ኢሜይል (አማራጭ)", "login": "ግባ", "register": "መለያ ክፈት", "noAccount": "አዲስ ነዎት?", "haveAccount": "መለያ አለዎት?" },
+  "seller": { "apply": "ሻጭ ይሁኑ", "business": "የንግድ ስም", "applyHint": "ማመልከቻዎ በቡድናችን ይታያል።", "pending": "ማመልከቻዎ በመታየት ላይ ነው።", "rejected": "ማመልከቻ ውድቅ ተደርጓል", "overview": "አጠቃላይ", "products": "ምርቶች", "orders": "ትዕዛዞች", "storeProfile": "የመደብር መገለጫ", "revenue": "ገቢ", "pendingOrders": "በመጠባበቅ ላይ ያሉ", "lowStock": "ያነሰ ክምችት", "topProducts": "ብዙ የተሸጡ ምርቶች", "newProduct": "አዲስ ምርት", "editProduct": "ምርት አስተካክል", "nameEn": "ስም (እንግሊዝኛ)", "nameAm": "ስም (አማራጭ አማርኛ)", "descEn": "መግለጫ (እንግሊዝኛ)", "descAm": "መግለጫ (አማርኛ)", "price": "ዋጋ (ብር)", "salePrice": "የቅናሽ ዋጋ (አማራጭ)", "stock": "ክምችት", "inventory": "የክምችት አስተዳደር", "imageFit": "የምስል አቀማመጥ", "uploadPhotos": "የምርት ፎቶዎችን ጫን", "chooseFiles": "ፎቶዎችን ይምረጡ (JPEG / PNG / WebP)", "uploaded": "ፎቶዎች ተጭነዋል", "addUrl": "ሊንክ ጨምር", "imageUrl": "የምስል ሊንክ (https ወይም /images/...)", "save": "አስቀምጥ", "confirmDelete": "ይህን ምርት ይሰረዝ?", "moveTo": "ወደ", "analytics": "ሽያጭ፣ ያለፉት 30 ቀናት" },
+  "admin": { "overview": "አጠቃላይ", "users": "ተጠቃሚዎች", "sellers": "ሻጮች", "products": "ምርቶች", "categories": "ምድቦች", "orders": "ትዕዛዞች", "reviews": "ግምገማዎች", "operations": "ዞኖች እና ኩፖኖች", "settings": "ቅንብሮች", "actions": "ተግባራት", "suspend": "አግድ", "reactivate": "መልስ", "addCategory": "ምድብ ጨምር", "addCoupon": "ኩፖን ጨምር", "zones": "የመላኪያ ዞኖች", "coupons": "ኩፖኖች", "banners": "ባነሮች", "hide": "ደብቅ", "show": "አሳይ", "salesAnalytics": "የመድረክ ገቢ (ባለፉት 30 ቀናት)", "auditLogs": "የመድረክ እንቅስቃሴ", "approve": "አጽድቅ", "reject": "ውድቅ አድርግ", "reason": "ምክንያት", "customers": "ደንበኞች", "pendingSellers": "በመጠባበቅ ላይ ያሉ ሻጮች", "pendingProducts": "በመጠባበቅ ላይ ያሉ ምርቶች", "moderation": "አዲስ ምርቶች ፈቃድ ይፈልጉ", "announcement": "የጣቢያ ማስታወቂያ", "none": "የሚታይ ነገር የለም።" },
+  "common": { "loading": "በመጫን ላይ…", "error": "ስህተት ተፈጥሯል። እባክዎ ደግመው ይሞክሩ።", "etb": "ብር", "save": "አስቀምጥ", "cancel": "ሰርዝ", "back": "ተመለስ", "demo": "ናሙና መረጃ" },
+  "errors": { "INVALID_CREDENTIALS": "ኢሜይል/ስልክ ወይም የይለፍ ቃል ትክክል አይደለም።", "ACCOUNT_EXISTS": "በዚህ መረጃ መለያ አስቀድሞ አለ።", "INSUFFICIENT_STOCK": "ከዕቃዎችዎ አንዱ በቂ ክምችት የለውም።", "COUPON_INVALID": "ይህ ኩፖን መጠቀም አይቻልም።", "DELIVERY_UNAVAILABLE": "ወደዚህ አካባቢ ገና አናደርስም።", "CART_EMPTY": "ጋሪዎ ባዶ ነው።", "VALIDATION_FAILED": "እባክዎ መረጃዎን ያረጋግጡ።", "INVALID_IMAGE": "JPEG፣ PNG ወይም WebP ምስሎች እስከ 5 MB ብቻ ይፈቀዳሉ።", "WEAK_PASSWORD": "የይለፍ ቃል ቢያንስ 8 ፊደል እና ቀላል ያልሆነ መሆን አለበት።", "ACCOUNT_SUSPENDED": "ይህ መለያ ታግዷል።", "RATE_LIMITED": "ብዙ ሙከራ። እባክዎ ጥቂት ደቂቃ ይጠብቁ።", "CANNOT_CANCEL": "ትዕዛዙ አስቀድሞ ተልኳል።", "NOT_VERIFIED_BUYER": "ከደረሰ ግዢ በኋላ መገምገም ይችላሉ።", "ALREADY_REVIEWED": "ይህን ምርት አስቀድመው ገምግመዋል።", "INVALID_TRANSITION": "ይህ የሁኔታ ለውጥ አይፈቀድም።", "FORBIDDEN": "መዳረሻ የለዎትም።", "NOT_FOUND": "አልተገኘም።" }
+}
